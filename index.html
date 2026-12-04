@@ -468,7 +468,7 @@
         <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
           <div>
             <h3 class="text-sm font-bold text-slate-800">District Performance Ranking (33 Districts)</h3>
-            <p class="text-xs text-slate-500 no-print">District ke naam par click karke detailed report dekhein, ya "📲 DM Msg" / "📝 Memo" se direct action lein</p>
+            <p class="text-xs text-slate-500 no-print">District ke naam par click karke detailed report dekhein, ya "📲 DM Msg" / "📝 Memo" / "📋 Card" se direct action lein</p>
           </div>
           <div class="flex items-center gap-2 no-print">
             <select id="rankSortBy" onchange="renderLeaderboard()" class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 font-bold bg-white">
@@ -533,7 +533,7 @@
         </div>
       </div>
 
-      <!-- SLIDE-STYLE DISTRICT SCORECARD SHEET (MATCHING ATTACHED FORMAT) -->
+      <!-- SLIDE-STYLE DISTRICT SCORECARD SHEET -->
       <div id="scorecardSheet" class="bg-white rounded-2xl shadow-md border border-slate-300 p-6 md:p-8 num-font">
         <!-- Slide Header -->
         <div class="mb-4">
@@ -740,7 +740,6 @@
     let syncTimer = null;
     let currentSyncPct = 0;
 
-    // Optional pre-filled District DM/DC Directory (User can edit live & it saves automatically)
     let dmDirectoryMap = JSON.parse(localStorage.getItem(DM_NAMES_STORAGE_KEY) || "{}");
 
     const periodIndexMap = {
@@ -759,45 +758,47 @@
       "ANNUALLY": ["YEARLY"]
     };
 
-    // Standard order of verticals matching the attached Scorecard Slide
+    // Exact 18 Verticals matching your Google Sheet Dropdown[cite: 2]
     const SCORECARD_VERTICAL_ORDER = [
-      "UIDAI",
-      "G2C",
-      "Health services",
-      "e-District & citizen services",
-      "Project Management",
-      "e-Sign, e-Office & DSC",
-      "Insurance",
-      "PSU Bank",
-      "Private Banking & Collections",
-      "Travel",
-      "e-Recharge (B2C)",
-      "DigiPay & Financial Services",
-      "Agriculture",
-      "Skill Courses",
-      "Education",
-      "Tele Law",
-      "Grameen e-Store"
+      "AGRICULTURE",
+      "CSC ACADEMY",
+      "DIGIPAY & OTHER FI",
+      "E-RECHARGE",
+      "EDISTRICT SERVICES",
+      "EDUCATION",
+      "EOFFICE ,ESIGN",
+      "G2C PORTAL SERVICES",
+      "GRAMEEN E-STORE",
+      "HEALTH",
+      "INSURANCE",
+      "IRCTC - TRAVEL",
+      "PROJECT MANAGEMENT",
+      "PSU BANKING",
+      "PVT BANKING",
+      "SKILL",
+      "TELE LAW",
+      "UIDAI"
     ];
 
     const VERTICAL_ACTION_HINTS = {
-      "UIDAI": { action: "Ensure 100% Aadhaar packet upload & zero operator suspension.", kpi: "Active Aadhaar kits & daily enrollment count" },
-      "G2C": { action: "Review Passport and BBPS queues with VLEs and resolve pending cases.", kpi: "Completed Passport and BBPS cases" },
-      "Health services": { action: "Activate Ayushman Bharat & Tele-consultation camps at block level.", kpi: "Ayushman cards generated & consultations" },
-      "e-District & citizen services": { action: "Clear pending caste, income & domicile applications with VLEs.", kpi: "Zero pendency in e-District portal" },
-      "Project Management": { action: "Confirm PMU milestones, billing dates and collections.", kpi: "Milestones accepted and invoices booked" },
-      "e-Sign, e-Office & DSC": { action: "Onboard institutional clients & push DSC renewals across blocks.", kpi: "DSC tokens issued & e-Sign volume" },
-      "Insurance": { action: "Conduct motor & health insurance renewal drives with active VLEs.", kpi: "Policies issued & premium collected" },
-      "PSU Bank": { action: "Monitor BC transaction volume & resolve dormant kiosk issues.", kpi: "Daily AEPS/BC banking transactions" },
-      "Private Banking & Collections": { action: "Scale loan collection & CASA account opening via BC agents.", kpi: "EMI collections & new accounts opened" },
-      "Travel": { action: "Activate IRCTC & flight booking logins for high-footfall CSCs.", kpi: "Active IRCTC agents & ticket bookings" },
-      "e-Recharge (B2C)": { action: "Drive mobile/DTH recharge & utility bill payments via Digital Seva.", kpi: "Daily B2C wallet utilization" },
-      "DigiPay & Financial Services": { action: "Deploy Micro ATMs in ADSK Gram Panchayats & boost AEPS volume.", kpi: "Active DigiPay VLEs & Micro ATM txns" },
-      "Agriculture": { action: "Mobilize FPOs, Kisan e-Mart & soil testing registrations.", kpi: "Farmer registrations & input orders" },
-      "Skill Courses": { action: "Enroll rural youth in PMGDISHA, Cyber Security & vocational courses.", kpi: "Student enrollments & certifications" },
-      "Education": { action: "Promote CSC Academy courses, Olympiad & NIELIT registrations.", kpi: "Academy batch enrollments" },
-      "Tele Law": { action: "Coordinate with PLVs to ensure 100% case registration & advice.", kpi: "Registered & disposed Tele-Law cases" },
-      "Grameen e-Store": { action: "Increase VLE distributor orders & FMCG/electronics procurement.", kpi: "Monthly GMV & active e-Store VLEs" }
+      "AGRICULTURE": { action: "Mobilize FPOs, Kisan e-Mart & soil testing registrations.", kpi: "Farmer registrations & input orders" },
+      "CSC ACADEMY": { action: "Drive CSC Academy center activations & student batch enrollments.", kpi: "Active Academy centers & enrollments" },
+      "DIGIPAY & OTHER FI": { action: "Deploy Micro ATMs in ADSK Gram Panchayats & boost AEPS volume.", kpi: "Active DigiPay VLEs & Micro ATM txns" },
+      "E-RECHARGE": { action: "Drive mobile/DTH recharge & utility bill payments via Digital Seva.", kpi: "Daily B2C wallet utilization" },
+      "EDISTRICT SERVICES": { action: "Clear pending caste, income & domicile applications with VLEs.", kpi: "Zero pendency in e-District portal" },
+      "EDUCATION": { action: "Promote Olympiad, NIELIT & digital literacy registrations.", kpi: "Student registrations & fee collections" },
+      "EOFFICE ,ESIGN": { action: "Onboard institutional clients & push DSC renewals across blocks.", kpi: "DSC tokens issued & e-Sign volume" },
+      "G2C PORTAL SERVICES": { action: "Review Passport, PAN & BBPS queues with VLEs and resolve pending cases.", kpi: "Completed G2C & BBPS transactions" },
+      "GRAMEEN E-STORE": { action: "Increase VLE distributor orders & FMCG/electronics procurement.", kpi: "Monthly GMV & active e-Store VLEs" },
+      "HEALTH": { action: "Activate Ayushman Bharat & Tele-consultation camps at block level.", kpi: "Ayushman cards generated & consultations" },
+      "INSURANCE": { action: "Conduct motor & health insurance renewal drives with active VLEs.", kpi: "Policies issued & premium collected" },
+      "IRCTC - TRAVEL": { action: "Activate IRCTC & flight booking logins for high-footfall CSCs.", kpi: "Active IRCTC agents & ticket bookings" },
+      "PROJECT MANAGEMENT": { action: "Confirm PMU milestones, billing dates and collections.", kpi: "Milestones accepted and invoices booked" },
+      "PSU BANKING": { action: "Monitor BC transaction volume & resolve dormant kiosk issues.", kpi: "Daily AEPS/BC banking transactions" },
+      "PVT BANKING": { action: "Scale loan collection & CASA account opening via BC agents.", kpi: "EMI collections & new accounts opened" },
+      "SKILL": { action: "Enroll rural youth in PMGDISHA, Cyber Security & vocational courses.", kpi: "Student enrollments & certifications" },
+      "TELE LAW": { action: "Coordinate with PLVs to ensure 100% case registration & advice.", kpi: "Registered & disposed Tele-Law cases" },
+      "UIDAI": { action: "Ensure 100% Aadhaar packet upload & zero operator suspension.", kpi: "Active Aadhaar kits & daily enrollment count" }
     };
 
     function getMomMonthPair(selectedPeriod) {
@@ -1510,7 +1511,6 @@
       const tKey = "t_" + metric;
       const aKey = "a_" + metric;
 
-      // Update Header Title & DM Name
       const displayTitle = selectedDist === "ALL" ? "Chhattisgarh State Total" : selectedDist;
       document.getElementById("scSlideDistrictTitle").innerText = displayTitle;
 
@@ -1518,10 +1518,8 @@
       document.getElementById("scDmNameInput").value = savedDm;
       document.getElementById("scSlideDmName").innerText = savedDm || "{NAME}";
 
-      // Filter rows for selected district
       const distRows = rawData.filter(r => selectedDist === "ALL" || r.district === selectedDist);
 
-      // Group by Vertical
       const vertAgg = new Map();
       distRows.forEach(r => {
         const h1 = r.metrics["HALF YEARLY 1 (APR-SEP)"];
@@ -1535,20 +1533,15 @@
         item.fyTgt += Number(fy[tKey] || 0);
       });
 
-      // Build ordered list matching slide verticals + any extra verticals in Sheet
       const existingVerts = Array.from(vertAgg.keys());
       const orderedVerts = [];
 
       SCORECARD_VERTICAL_ORDER.forEach(stdName => {
-        const match = existingVerts.find(v => v.toLowerCase() === stdName.toLowerCase());
-        if (match) {
-          orderedVerts.push(match);
-        } else {
-          orderedVerts.push(stdName);
-        }
+        const match = existingVerts.find(v => v.trim().toUpperCase() === stdName.trim().toUpperCase());
+        orderedVerts.push(match || stdName);
       });
       existingVerts.forEach(v => {
-        if (!orderedVerts.some(o => o.toLowerCase() === v.toLowerCase())) {
+        if (!orderedVerts.some(o => o.trim().toUpperCase() === v.trim().toUpperCase())) {
           orderedVerts.push(v);
         }
       });
@@ -1599,7 +1592,6 @@
         tbody.appendChild(tr);
       });
 
-      // Totals Row & Subtitle KPIs
       const overallH1Pct = totH1Tgt > 0 ? Math.round((totH1Act / totH1Tgt) * 100) : 0;
       const overallH1Gap = totH1Tgt - totH1Act;
       const overallFyBal = totFyTgt - totH1Act;
@@ -1614,7 +1606,6 @@
       document.getElementById("scSlideH1Gap").innerText = `₹${formatLakh(overallH1Gap)} L`;
       document.getElementById("scSlideFyBal").innerText = `₹${formatLakh(overallFyBal)} L`;
 
-      // Render Top 2 HY2 Priorities on Right Panel
       priorityCandidates.sort((a, b) => b.rawGap - a.rawGap);
       const topPriorities = priorityCandidates.slice(0, 2);
       const prioContainer = document.getElementById("scPrioritiesContainer");
@@ -1623,7 +1614,8 @@
         prioContainer.innerHTML = `<div class="text-xs text-emerald-700 font-bold bg-emerald-50 p-3 rounded-lg">All H1 targets achieved with surplus!</div>`;
       } else {
         prioContainer.innerHTML = topPriorities.map(p => {
-          const hint = VERTICAL_ACTION_HINTS[p.vertical] || {
+          const upperKey = p.vertical.trim().toUpperCase();
+          const hint = VERTICAL_ACTION_HINTS[upperKey] || {
             action: `Review pending ${p.vertical} pipeline with VLEs and accelerate daily execution.`,
             kpi: `Weekly target closure in ${p.vertical}`
           };
