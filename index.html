@@ -542,6 +542,8 @@
           <div class="flex flex-wrap items-center gap-2 text-xs md:text-sm font-medium text-slate-600 mt-1.5">
             <span>DM/DC <strong id="scSlideDmName" contenteditable="true" onblur="saveScorecardDmInline(this.innerText)" class="text-slate-800 border-b border-dashed border-slate-400 px-1 focus:outline-none">{NAME}</strong></span>
             <span class="text-slate-400">/</span>
+            <span>Annual target <strong id="scSlideFyTgt" class="text-slate-900 font-bold">₹0.00 L</strong></span>
+            <span class="text-slate-400">/</span>
             <span>H1 attainment <strong id="scSlideH1Pct" class="text-slate-900 font-bold">0%</strong></span>
             <span class="text-slate-400">/</span>
             <span>H1 gap <strong id="scSlideH1Gap" class="text-slate-900 font-bold">₹0.00 L</strong></span>
@@ -552,13 +554,14 @@
 
         <!-- Two-Column Slide Body: Left Vertical Table + Right HY2 Priorities -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Left 8 Columns: Vertical-wise H1 & FY Table -->
+          <!-- Left 8 Columns: Vertical-wise Annual Target, H1 & FY Table -->
           <div class="lg:col-span-8">
             <div class="overflow-x-auto border border-slate-200 rounded-md">
               <table class="w-full text-xs text-left border-collapse">
                 <thead>
                   <tr class="bg-[#0b2545] text-white font-bold">
                     <th class="px-3 py-2 border-r border-slate-700">Vertical</th>
+                    <th class="px-2.5 py-2 text-right border-r border-slate-700">Annual target</th>
                     <th class="px-2.5 py-2 text-right border-r border-slate-700">H1 target</th>
                     <th class="px-2.5 py-2 text-right border-r border-slate-700">H1 actual</th>
                     <th class="px-2.5 py-2 text-center border-r border-slate-700">H1 %</th>
@@ -570,6 +573,7 @@
                 <tfoot>
                   <tr id="scTotalRow" class="bg-[#dceee8] font-extrabold text-[#0b2545] border-t-2 border-slate-400">
                     <td class="px-3 py-2">District tab total</td>
+                    <td id="scTotFyTgt" class="px-2.5 py-2 text-right">0.00</td>
                     <td id="scTotH1Tgt" class="px-2.5 py-2 text-right">0.00</td>
                     <td id="scTotH1Act" class="px-2.5 py-2 text-right">0.00</td>
                     <td id="scTotH1Pct" class="px-2.5 py-2 text-center">0%</td>
@@ -580,7 +584,7 @@
               </table>
             </div>
             <p class="text-[11px] text-slate-500 mt-2">
-              ₹ lakh. FY balance = FY target less H1 actual. Negative values show a surplus. A dash indicates a zero H1 target.
+              ₹ lakh. FY balance = Annual target less H1 actual. Negative values show a surplus. A dash indicates a zero target.
             </p>
           </div>
 
@@ -758,7 +762,7 @@
       "ANNUALLY": ["YEARLY"]
     };
 
-    // Exact 18 Verticals matching your Google Sheet Dropdown[cite: 2]
+    // Exact 18 Verticals matching Google Sheet Dropdown
     const SCORECARD_VERTICAL_ORDER = [
       "AGRICULTURE",
       "CSC ACADEMY",
@@ -1562,6 +1566,7 @@
         totH1Act += h1Act;
         totFyTgt += fyTgt;
 
+        const hasFyTgt = fyTgt > 0;
         const hasH1Tgt = h1Tgt > 0;
         const h1Pct = hasH1Tgt ? Math.round((h1Act / h1Tgt) * 100) : null;
         const h1Gap = hasH1Tgt ? (h1Tgt - h1Act) : null;
@@ -1583,11 +1588,12 @@
         tr.className = rowBg;
         tr.innerHTML = `
           <td class="px-3 py-1.5 font-medium text-slate-800 border-r border-slate-200">${vName}</td>
+          <td class="px-2.5 py-1.5 text-right font-semibold text-slate-900 border-r border-slate-200">${hasFyTgt ? formatLakh(fyTgt) : "—"}</td>
           <td class="px-2.5 py-1.5 text-right border-r border-slate-200">${hasH1Tgt ? formatLakh(h1Tgt) : "—"}</td>
           <td class="px-2.5 py-1.5 text-right border-r border-slate-200">${(hasH1Tgt || h1Act > 0) ? formatLakh(h1Act) : "—"}</td>
           <td class="px-2.5 py-1.5 text-center border-r border-slate-200 ${pctCellBg}">${hasH1Tgt ? h1Pct + "%" : "—"}</td>
           <td class="px-2.5 py-1.5 text-right border-r border-slate-200">${hasH1Tgt ? formatLakh(h1Gap) : "—"}</td>
-          <td class="px-2.5 py-1.5 text-right">${(fyTgt > 0 || h1Act > 0) ? formatLakh(fyBal) : "—"}</td>
+          <td class="px-2.5 py-1.5 text-right">${(hasFyTgt || h1Act > 0) ? formatLakh(fyBal) : "—"}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1596,12 +1602,14 @@
       const overallH1Gap = totH1Tgt - totH1Act;
       const overallFyBal = totFyTgt - totH1Act;
 
+      document.getElementById("scTotFyTgt").innerText = formatLakh(totFyTgt);
       document.getElementById("scTotH1Tgt").innerText = formatLakh(totH1Tgt);
       document.getElementById("scTotH1Act").innerText = formatLakh(totH1Act);
       document.getElementById("scTotH1Pct").innerText = overallH1Pct + "%";
       document.getElementById("scTotH1Gap").innerText = formatLakh(overallH1Gap);
       document.getElementById("scTotFyBal").innerText = formatLakh(overallFyBal);
 
+      document.getElementById("scSlideFyTgt").innerText = `₹${formatLakh(totFyTgt)} L`;
       document.getElementById("scSlideH1Pct").innerText = `${overallH1Pct}%`;
       document.getElementById("scSlideH1Gap").innerText = `₹${formatLakh(overallH1Gap)} L`;
       document.getElementById("scSlideFyBal").innerText = `₹${formatLakh(overallFyBal)} L`;
